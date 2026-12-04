@@ -1,0 +1,6 @@
+{
+  "name": "Sebo Omnichannel — Plataforma de Gestão",
+  "description": "Plataforma modular omnichannel para gestão de sebo: acervo individualizado por exemplar, aquisições, estoque rastreável, PDV físico e operação digital.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
