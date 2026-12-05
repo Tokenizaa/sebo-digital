@@ -1096,6 +1096,15 @@ export function buildMarkdownExport(
   const attachments: OnboardingAttachment[] = useOriginal
     ? session.originalSubmission!.attachments
     : session.attachments;
+  const businessName = useOriginal
+    ? session.originalSubmission!.businessName
+    : session.businessName;
+  const respondentEmail = useOriginal
+    ? session.originalSubmission!.respondentEmail
+    : session.respondentEmail;
+  const respondentPhone = useOriginal
+    ? session.originalSubmission!.respondentPhone
+    : session.respondentPhone;
   const respondentName = useOriginal
     ? session.originalSubmission!.respondentName
     : session.respondentName;
@@ -1111,8 +1120,10 @@ export function buildMarkdownExport(
     '',
     `- **Versão exportada:** ${useOriginal ? 'Envio original preservado (imutável)' : 'Rascunho / versão atual'}`,
     `- **Status:** ${session.status === 'concluido' ? 'Concluído' : 'Em andamento'}`,
+    `- **Sebo:** ${businessName || 'Não informado'}`,
     `- **Responsável:** ${respondentName || 'Não informado'}${respondentRole ? ` (${respondentRole})` : ''}`,
-    `- **Contato:** ${respondentContact || 'Não informado'}`,
+    `- **WhatsApp:** ${respondentPhone || respondentContact || 'Não informado'}`,
+    `- **E-mail:** ${respondentEmail || 'Não informado'}`,
     `- **Data do envio original:** ${formatDateTimePtBR(session.originalSubmission?.submittedAt)}`,
     `- **Última atualização:** ${formatDateTimePtBR(session.updatedAt)}`,
     `- **Total de anexos:** ${attachments.length}`,
