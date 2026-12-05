@@ -18,9 +18,12 @@ interface StoredSession {
   id: string;
   shareToken: string;
   title: string;
+  businessName: string;
   respondentName: string;
   respondentRole: string;
   respondentContact: string;
+  respondentEmail: string;
+  respondentPhone: string;
   status: OnboardingStatus;
   currentStepId: string;
   draftAnswers: OnboardingAnswersMap;
@@ -88,9 +91,12 @@ function toPublicSession(session: StoredSession): OnboardingSessionPublic {
     id: session.id,
     shareToken: session.shareToken,
     title: session.title,
+    businessName: session.businessName,
     respondentName: session.respondentName,
     respondentRole: session.respondentRole,
     respondentContact: session.respondentContact,
+    respondentEmail: session.respondentEmail,
+    respondentPhone: session.respondentPhone,
     status: session.status,
     currentStepId: session.currentStepId,
     draftAnswers: session.draftAnswers,
@@ -137,9 +143,12 @@ export function sanitizeAnswersMap(input: unknown): OnboardingAnswersMap {
 
 export function createOnboardingSession(params: {
   title: string;
+  businessName?: string;
   respondentName?: string;
   respondentRole?: string;
   respondentContact?: string;
+  respondentEmail?: string;
+  respondentPhone?: string;
 }): OnboardingSessionPublic {
   const store = readStore();
   const now = new Date().toISOString();
@@ -147,9 +156,12 @@ export function createOnboardingSession(params: {
     id: crypto.randomUUID(),
     shareToken: crypto.randomBytes(24).toString('base64url'),
     title: params.title.trim().slice(0, 160),
+    businessName: (params.businessName ?? '').trim().slice(0, 180),
     respondentName: (params.respondentName ?? '').trim().slice(0, 160),
     respondentRole: (params.respondentRole ?? '').trim().slice(0, 120),
     respondentContact: (params.respondentContact ?? '').trim().slice(0, 160),
+    respondentEmail: (params.respondentEmail ?? '').trim().slice(0, 180),
+    respondentPhone: (params.respondentPhone ?? params.respondentContact ?? '').trim().slice(0, 40),
     status: 'em_andamento',
     currentStepId: 'aquisicao',
     draftAnswers: {},
@@ -174,9 +186,12 @@ export function listOnboardingSessions(): OnboardingSessionSummary[] {
       id: s.id,
       shareToken: s.shareToken,
       title: s.title,
+      businessName: s.businessName,
       respondentName: s.respondentName,
       respondentRole: s.respondentRole,
       respondentContact: s.respondentContact,
+      respondentEmail: s.respondentEmail,
+      respondentPhone: s.respondentPhone,
       status: s.status,
       currentStepId: s.currentStepId,
       answeredCount: countAnsweredFields(
@@ -207,9 +222,12 @@ export function getSessionByToken(token: string): OnboardingSessionPublic | null
 export function updateDraftByToken(
   token: string,
   payload: {
+    businessName?: string;
     respondentName?: string;
     respondentRole?: string;
     respondentContact?: string;
+    respondentEmail?: string;
+    respondentPhone?: string;
     currentStepId?: string;
     draftAnswers?: OnboardingAnswersMap;
   },
@@ -226,6 +244,9 @@ export function updateDraftByToken(
     };
   }
 
+  if (typeof payload.businessName === 'string') session.businessName = payload.businessName.trim().slice(0, 180);
+  if (typeof payload.respondentEmail === 'string') session.respondentEmail = payload.respondentEmail.trim().slice(0, 180);
+  if (typeof payload.respondentPhone === 'string') session.respondentPhone = payload.respondentPhone.trim().slice(0, 40);
   if (typeof payload.respondentName === 'string') {
     session.respondentName = payload.respondentName.trim().slice(0, 160);
   }
@@ -253,9 +274,12 @@ export function updateDraftByToken(
 export function submitSessionByToken(
   token: string,
   payload?: {
+    businessName?: string;
     respondentName?: string;
     respondentRole?: string;
     respondentContact?: string;
+    respondentEmail?: string;
+    respondentPhone?: string;
     draftAnswers?: OnboardingAnswersMap;
   },
 ): { session?: OnboardingSessionPublic; error?: string; status?: number } {
@@ -268,6 +292,9 @@ export function submitSessionByToken(
     return { session: toPublicSession(session) };
   }
 
+  if (payload?.businessName !== undefined) session.businessName = payload.businessName.trim().slice(0, 180);
+  if (payload?.respondentEmail !== undefined) session.respondentEmail = payload.respondentEmail.trim().slice(0, 180);
+  if (payload?.respondentPhone !== undefined) session.respondentPhone = payload.respondentPhone.trim().slice(0, 40);
   if (payload?.respondentName !== undefined) {
     session.respondentName = payload.respondentName.trim().slice(0, 160);
   }
@@ -296,9 +323,12 @@ export function submitSessionByToken(
     }
     session.originalSubmission = {
       submittedAt: now,
+      businessName: session.businessName,
       respondentName: session.respondentName,
       respondentRole: session.respondentRole,
       respondentContact: session.respondentContact,
+      respondentEmail: session.respondentEmail,
+      respondentPhone: session.respondentPhone,
       answers: JSON.parse(JSON.stringify(session.draftAnswers)) as OnboardingAnswersMap,
       attachments: session.attachments.map((att) => toPublicAttachment({ ...att })),
     };
