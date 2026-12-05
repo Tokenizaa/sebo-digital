@@ -1029,6 +1029,90 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   },
 ];
 
+
+export interface OnboardingFeedback {
+  headline: string;
+  summary: string;
+  priorities: string[];
+  nextSteps: string[];
+  pendingTopics: string[];
+}
+
+export function buildOnboardingFeedback(answers: OnboardingAnswersMap): OnboardingFeedback {
+  const values = (id: string): string[] => {
+    const value = answers[id];
+    return Array.isArray(value) ? value : typeof value === 'string' && value.trim() ? [value] : [];
+  };
+  const has = (id: string, fragment: string) =>
+    values(id).some((value) => value.toLowerCase().includes(fragment.toLowerCase()));
+  const priorities: string[] = [];
+  const nextSteps: string[] = [];
+  const pendingTopics = ONBOARDING_STEPS
+    .filter((step) => countStepAnswered(step, answers) < step.questions.length)
+    .map((step) => step.shortTitle);
+
+  const declaredPriority = values('gst_prioridade_um')[0];
+  if (declaredPriority) priorities.push(declaredPriority);
+
+  if (has('aq_modalidades', 'Consignação')) {
+    priorities.push('A operação trabalha com consignação: o controle de acertos e repasses precisa estar bem definido.');
+    nextSteps.push('Defina o percentual de cada parte, quando o repasse acontece e como tratar livros não vendidos.');
+  }
+  if (has('org_acervo_atual', 'planilha') || has('org_acervo_atual', 'outro site')) {
+    nextSteps.push('Separe uma amostra da planilha atual e valide títulos, ISBN, preços e localização antes de importar todo o acervo.');
+  } else if (has('org_acervo_atual', 'zero')) {
+    nextSteps.push('Comece a catalogação por uma seção pequena e padronize categorias, conservação, preço e localização antes de ampliar.');
+  }
+  if (values('vnd_canais').length > 1) {
+    priorities.push('As vendas acontecem em mais de um canal; a disponibilidade do mesmo exemplar precisa ser compartilhada.');
+    nextSteps.push('Priorize um estoque único por exemplar e a baixa imediata após cada venda ou reserva.');
+  }
+  if (values('crm_alertas_retorno').length > 0) {
+    nextSteps.push('Transforme os retornos escolhidos em tarefas com responsável, prazo e status para nenhuma conversa ficar esquecida.');
+  }
+  if (has('prosp_como_faz_hoje', 'ainda não fazemos')) {
+    nextSteps.push('Monte uma lista inicial de potenciais parceiros e use o fluxo de prospecção para registrar contato, retorno e negociação.');
+  }
+  if (values('eq_restricoes_dona').length > 0) {
+    nextSteps.push('Configure permissões por função e mantenha operações sensíveis — como custos, descontos e estornos — sob aprovação da gerência.');
+  }
+  if (values('gst_painel_diario').length > 0) {
+    nextSteps.push('Organize o painel diário para mostrar primeiro os indicadores e pendências que você selecionou.');
+  }
+  if (has('av_criterios_preco', 'Pesquisa de preço')) {
+    nextSteps.push('Registre a referência usada para precificar e defina quando um livro exige avaliação especial, especialmente raros e esgotados.');
+  }
+  if (has('cli_info_relacionamento', 'Lista de desejos')) {
+    nextSteps.push('Cadastre pedidos de livros procurados e cruze a lista com as novas entradas do acervo para avisar clientes interessados.');
+  }
+
+  if (declaredPriority) {
+    const normalized = declaredPriority.toLowerCase();
+    if (normalized.includes('acervo')) nextSteps.unshift('Primeiro passo: escolha uma seção do acervo, padronize a localização e teste o processo de etiqueta em alguns exemplares.');
+    else if (normalized.includes('avaliação') || normalized.includes('compras')) nextSteps.unshift('Primeiro passo: desenhe o fluxo de recebimento, avaliação, proposta e entrada no estoque para reduzir livros aguardando triagem.');
+    else if (normalized.includes('vendas')) nextSteps.unshift('Primeiro passo: defina como balcão, site e marketplaces atualizam o mesmo exemplar para evitar venda duplicada.');
+    else if (normalized.includes('clientes')) nextSteps.unshift('Primeiro passo: organize contatos, interesses, oportunidades e próximos retornos em um único histórico.');
+  }
+
+  const answered = countTotalAnswered(answers);
+  const percent = Math.round((answered / TOTAL_ONBOARDING_QUESTIONS) * 100);
+  const summary = declaredPriority
+    ? `A prioridade declarada pelo sebo é: ${declaredPriority}. As recomendações abaixo partem dessa escolha e das demais respostas registradas.`
+    : 'O retrato reúne as escolhas registradas nas nove áreas da operação. As recomendações abaixo indicam ações práticas para transformar essas definições em rotina.';
+  if (nextSteps.length === 0) {
+    nextSteps.push('Revise as regras comerciais e operacionais com a equipe e escolha uma rotina para padronizar primeiro.');
+    nextSteps.push('Use os indicadores selecionados na gestão para acompanhar a implantação e ajustar os processos.');
+  }
+
+  return {
+    headline: percent >= 80 ? 'Seu diagnóstico inicial está bem detalhado' : 'Seu retrato operacional está pronto',
+    summary,
+    priorities: priorities.slice(0, 4),
+    nextSteps: [...new Set(nextSteps)].slice(0, 5),
+    pendingTopics,
+  };
+}
+
 export const TOTAL_ONBOARDING_QUESTIONS = ONBOARDING_STEPS.reduce(
   (acc, step) => acc + step.questions.length,
   0,
