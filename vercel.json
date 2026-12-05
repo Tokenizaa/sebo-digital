@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://ftcwbdupqxejjgdvnhcy.supabase.co/functions/v1/sebo-onboarding/:path*"
+    },
     { "source": "/onboarding", "destination": "/index.html" },
     { "source": "/onboarding/:path*", "destination": "/index.html" }
   ]
