@@ -308,7 +308,7 @@ export function OnboardingAdminPanel() {
                 {selectedSession.title}
               </h1>
               <div className="text-sm text-slate-600 space-y-1">
-                <div>SeBo: <span className="text-slate-900 font-medium">{selectedSession.businessName || 'Não informado'}</span></div>
+                <div>Sebo: <span className="text-slate-900 font-medium">{selectedSession.businessName || 'Não informado'}</span></div>
                 <div>Responsável: <span className="text-slate-900 font-medium">{selectedSession.respondentName || 'Aguardando preenchimento'}</span></div>
                 <div className="text-xs text-slate-500">
                   {[selectedSession.respondentPhone || selectedSession.respondentContact, selectedSession.respondentEmail].filter(Boolean).join(' · ') || 'Contato não informado'}
