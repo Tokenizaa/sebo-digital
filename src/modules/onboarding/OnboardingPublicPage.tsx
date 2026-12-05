@@ -39,6 +39,7 @@ import {
   ALREADY_INCLUDED_SUMMARY,
   countStepAnswered,
   countTotalAnswered,
+  buildOnboardingFeedback,
   formatDateTimePtBR,
   formatFileSize,
   getStepTitleById,
@@ -436,6 +437,8 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
   if (isCompleted) {
     const viewAnswers = session.originalSubmission?.answers ?? session.draftAnswers;
     const viewAttachments = session.originalSubmission?.attachments ?? session.attachments;
+    const feedback = buildOnboardingFeedback(viewAnswers);
+    const answeredTotal = countTotalAnswered(viewAnswers);
 
     return (
       <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -486,6 +489,23 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
                   : 'Ver cópia das minhas respostas'}
               </button>
             </div>
+          </section>
+
+          <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+            <div className="space-y-1">
+              <div className="text-xs font-semibold uppercase tracking-wide text-teal-700">Devolutiva do seu onboarding</div>
+              <h2 className="text-xl font-bold text-slate-900">{feedback.headline}</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">{feedback.summary}</p>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-lg bg-slate-50 p-3"><div className="text-xl font-semibold tabular-nums text-slate-900">{answeredTotal}/{TOTAL_ONBOARDING_QUESTIONS}</div><div className="text-xs text-slate-500">perguntas respondidas</div></div>
+              <div className="rounded-lg bg-slate-50 p-3"><div className="text-xl font-semibold tabular-nums text-slate-900">{Math.round((answeredTotal / TOTAL_ONBOARDING_QUESTIONS) * 100)}%</div><div className="text-xs text-slate-500">do diagnóstico</div></div>
+              <div className="rounded-lg bg-slate-50 p-3"><div className="text-xl font-semibold tabular-nums text-slate-900">{viewAttachments.length}</div><div className="text-xs text-slate-500">arquivos enviados</div></div>
+            </div>
+            {feedback.priorities.length > 0 && <div className="space-y-2"><h3 className="text-sm font-semibold text-slate-900">O que entendemos sobre sua operação</h3><ul className="space-y-2">{feedback.priorities.map((item, index) => <li key={index} className="flex gap-2 text-sm text-slate-700"><CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" /><span>{item}</span></li>)}</ul></div>}
+            <div className="space-y-2"><h3 className="text-sm font-semibold text-slate-900">Próximos passos recomendados</h3><ol className="space-y-2">{feedback.nextSteps.map((item, index) => <li key={index} className="flex gap-3 text-sm text-slate-700"><span className="w-6 h-6 rounded-full bg-teal-50 text-teal-800 flex items-center justify-center text-xs font-semibold shrink-0">{index + 1}</span><span className="pt-0.5">{item}</span></li>)}</ol></div>
+            {feedback.pendingTopics.length > 0 && <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-4 space-y-1"><h3 className="text-sm font-semibold text-slate-800">Assuntos que ficaram para detalhar</h3><p className="text-xs text-slate-600">Você pode conversar sobre estes temas depois; não impedem o envio.</p><p className="text-sm text-slate-700">{feedback.pendingTopics.join(' · ')}</p></div>}
+            <p className="text-xs text-slate-400">Esta é uma leitura inicial baseada nas opções selecionadas, não uma auditoria. As recomendações podem ser refinadas na implantação.</p>
           </section>
 
           {showSubmittedAnswers && (
