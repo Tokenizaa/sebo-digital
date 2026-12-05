@@ -117,10 +117,13 @@ onboardingRouter.put('/onboarding/session/:token', (req, res) => {
 
   const body = (req.body ?? {}) as Record<string, unknown>;
   const result = updateDraftByToken(token, {
+    businessName: typeof body.businessName === 'string' ? body.businessName : undefined,
     respondentName: typeof body.respondentName === 'string' ? body.respondentName : undefined,
     respondentRole: typeof body.respondentRole === 'string' ? body.respondentRole : undefined,
     respondentContact:
       typeof body.respondentContact === 'string' ? body.respondentContact : undefined,
+    respondentEmail: typeof body.respondentEmail === 'string' ? body.respondentEmail : undefined,
+    respondentPhone: typeof body.respondentPhone === 'string' ? body.respondentPhone : undefined,
     currentStepId: typeof body.currentStepId === 'string' ? body.currentStepId : undefined,
     draftAnswers:
       body.draftAnswers && typeof body.draftAnswers === 'object'
@@ -145,10 +148,13 @@ onboardingRouter.post('/onboarding/session/:token/submit', (req, res) => {
 
   const body = (req.body ?? {}) as Record<string, unknown>;
   const result = submitSessionByToken(token, {
+    businessName: typeof body.businessName === 'string' ? body.businessName : undefined,
     respondentName: typeof body.respondentName === 'string' ? body.respondentName : undefined,
     respondentRole: typeof body.respondentRole === 'string' ? body.respondentRole : undefined,
     respondentContact:
       typeof body.respondentContact === 'string' ? body.respondentContact : undefined,
+    respondentEmail: typeof body.respondentEmail === 'string' ? body.respondentEmail : undefined,
+    respondentPhone: typeof body.respondentPhone === 'string' ? body.respondentPhone : undefined,
     draftAnswers:
       body.draftAnswers && typeof body.draftAnswers === 'object'
         ? (body.draftAnswers as Record<string, string | string[]>)
@@ -264,16 +270,22 @@ onboardingRouter.post('/admin/onboarding/sessions', (req, res) => {
     typeof body.title === 'string' && body.title.trim().length > 0
       ? body.title.trim()
       : 'Onboarding do Sebo';
+  const businessName = typeof body.businessName === 'string' ? body.businessName : '';
   const respondentName = typeof body.respondentName === 'string' ? body.respondentName : '';
   const respondentRole = typeof body.respondentRole === 'string' ? body.respondentRole : '';
   const respondentContact =
     typeof body.respondentContact === 'string' ? body.respondentContact : '';
+  const respondentEmail = typeof body.respondentEmail === 'string' ? body.respondentEmail : '';
+  const respondentPhone = typeof body.respondentPhone === 'string' ? body.respondentPhone : '';
 
   const session = createOnboardingSession({
     title,
+    businessName,
     respondentName,
     respondentRole,
     respondentContact,
+    respondentEmail,
+    respondentPhone,
   });
 
   res.status(201).json({ session });
