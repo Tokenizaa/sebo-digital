@@ -18,9 +18,12 @@ export interface OnboardingAttachment {
 
 export interface OnboardingOriginalSnapshot {
   submittedAt: string;
+  businessName: string;
   respondentName: string;
   respondentRole: string;
   respondentContact: string;
+  respondentEmail: string;
+  respondentPhone: string;
   answers: OnboardingAnswersMap;
   attachments: OnboardingAttachment[];
 }
@@ -29,9 +32,12 @@ export interface OnboardingSessionPublic {
   id: string;
   shareToken: string;
   title: string;
+  businessName: string;
   respondentName: string;
   respondentRole: string;
   respondentContact: string;
+  respondentEmail: string;
+  respondentPhone: string;
   status: OnboardingStatus;
   currentStepId: string;
   draftAnswers: OnboardingAnswersMap;
@@ -46,9 +52,12 @@ export interface OnboardingSessionSummary {
   id: string;
   shareToken: string;
   title: string;
+  businessName: string;
   respondentName: string;
   respondentRole: string;
   respondentContact: string;
+  respondentEmail: string;
+  respondentPhone: string;
   status: OnboardingStatus;
   currentStepId: string;
   answeredCount: number;
