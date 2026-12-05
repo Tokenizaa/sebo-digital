@@ -3,6 +3,7 @@ import {
   BookOpen,
   Check,
   ChevronRight,
+  ClipboardList,
   Copy,
   Database,
   FileCode2,
@@ -27,14 +28,29 @@ import {
   type TableDomain,
 } from './data/blueprintData';
 import { getPublicSupabaseEnvironment } from './lib/supabaseConfig';
+import { OnboardingAdminPanel } from './modules/onboarding/OnboardingAdminPanel';
+import { OnboardingPublicPage } from './modules/onboarding/OnboardingPublicPage';
 
 const NAV_ITEMS: { id: SectionId; label: string; icon: typeof Layers }[] = [
   { id: 'overview', label: 'Visão Arquitetural', icon: Layers },
+  { id: 'onboarding', label: 'Onboarding do Sebo', icon: ClipboardList },
   { id: 'database', label: 'Modelo de Dados (23)', icon: Database },
   { id: 'rules-security', label: 'Regras, RBAC e RLS', icon: Lock },
   { id: 'structure-migrations', label: 'Diretórios & Migrações', icon: FolderTree },
   { id: 'decisions-checklist', label: 'Riscos, Decisões & Marcos', icon: ShieldCheck },
 ];
+
+function getPublicOnboardingRoute(): { isPublicOnboarding: boolean; token: string | null } {
+  const pathname = window.location.pathname;
+  if (/^\/onboarding\/?$/.test(pathname)) {
+    return { isPublicOnboarding: true, token: null };
+  }
+  const match = pathname.match(/^\/onboarding\/([^/]+)\/?$/);
+  if (match) {
+    return { isPublicOnboarding: true, token: match[1] };
+  }
+  return { isPublicOnboarding: false, token: null };
+}
 
 const TABLE_DOMAINS: TableDomain[] = [
   'Todos',
@@ -47,6 +63,15 @@ const TABLE_DOMAINS: TableDomain[] = [
 ];
 
 export default function App() {
+  const onboardingRoute = getPublicOnboardingRoute();
+  if (onboardingRoute.isPublicOnboarding) {
+    return <OnboardingPublicPage initialShareToken={onboardingRoute.token} />;
+  }
+
+  return <AdminPortalApp />;
+}
+
+function AdminPortalApp() {
   const [activeSection, setActiveSection] = useState<SectionId>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -226,14 +251,16 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => handleSelectSection('decisions-checklist')}
+            onClick={() => handleSelectSection('onboarding')}
             className="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
-            Decisões & Checklist
+            Onboarding do Sebo
           </button>
         </header>
 
         <main className="flex-1 px-4 sm:px-8 py-8 max-w-6xl w-full mx-auto space-y-10">
+          {activeSection === 'onboarding' && <OnboardingAdminPanel />}
+
           {activeSection === 'overview' && (
             <div className="space-y-10">
               <section className="space-y-3">
