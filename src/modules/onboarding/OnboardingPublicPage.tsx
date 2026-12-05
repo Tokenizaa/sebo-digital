@@ -115,7 +115,8 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
     setLastSavedAt(loaded.updatedAt);
 
     const foundIdx = ONBOARDING_STEPS.findIndex((s) => s.id === loaded.currentStepId);
-    setActiveStepIndex(foundIdx >= 0 ? foundIdx : 0);
+    const hasBasicIdentification = Boolean(loaded.businessName?.trim() && loaded.respondentName?.trim());
+    setActiveStepIndex(!hasBasicIdentification || foundIdx < 0 ? 0 : foundIdx);
     hasUnsavedChangesRef.current = false;
 
     const targetPath = `/onboarding/${encodeURIComponent(loaded.shareToken)}`;
