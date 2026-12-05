@@ -1052,7 +1052,15 @@ export function buildOnboardingFeedback(answers: OnboardingAnswersMap): Onboardi
     .map((step) => step.shortTitle);
 
   const declaredPriority = values('gst_prioridade_um')[0];
-  if (declaredPriority) priorities.push(declaredPriority);
+  if (declaredPriority) priorities.push(`Prioridade número 1: ${declaredPriority}`);
+  const acquisitionModes = values('aq_modalidades');
+  if (acquisitionModes.length) priorities.push(`Entradas de acervo: ${acquisitionModes.join(', ')}.`);
+  const salesChannels = values('vnd_canais');
+  if (salesChannels.length) priorities.push(`Canais de venda escolhidos: ${salesChannels.join(', ')}.`);
+  const catalogStatus = values('org_acervo_atual')[0];
+  if (catalogStatus) priorities.push(`Situação atual do acervo: ${catalogStatus}.`);
+  const teamSize = values('eq_tamanho')[0];
+  if (teamSize) priorities.push(`Equipe prevista para operar a plataforma: ${teamSize}.`);
 
   if (has('aq_modalidades', 'Consignação')) {
     priorities.push('A operação trabalha com consignação: o controle de acertos e repasses precisa estar bem definido.');
@@ -1107,7 +1115,7 @@ export function buildOnboardingFeedback(answers: OnboardingAnswersMap): Onboardi
   return {
     headline: percent >= 80 ? 'Seu diagnóstico inicial está bem detalhado' : 'Seu retrato operacional está pronto',
     summary,
-    priorities: priorities.slice(0, 4),
+    priorities: priorities.slice(0, 5),
     nextSteps: [...new Set(nextSteps)].slice(0, 5),
     pendingTopics,
   };
