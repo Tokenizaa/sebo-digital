@@ -37,9 +37,12 @@ export async function fetchPublicOnboardingSession(
 export async function savePublicOnboardingDraft(
   token: string,
   payload: {
+    businessName: string;
     respondentName: string;
     respondentRole: string;
     respondentContact: string;
+    respondentEmail: string;
+    respondentPhone: string;
     currentStepId: string;
     draftAnswers: OnboardingAnswersMap;
   },
@@ -56,9 +59,12 @@ export async function savePublicOnboardingDraft(
 export async function submitPublicOnboarding(
   token: string,
   payload: {
+    businessName: string;
     respondentName: string;
     respondentRole: string;
     respondentContact: string;
+    respondentEmail: string;
+    respondentPhone: string;
     draftAnswers: OnboardingAnswersMap;
   },
 ): Promise<OnboardingSessionPublic> {
