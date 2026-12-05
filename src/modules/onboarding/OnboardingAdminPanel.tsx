@@ -240,9 +240,12 @@ export function OnboardingAdminPanel() {
                       title: selectedSession.title,
                       status: selectedSession.status,
                       updatedAt: selectedSession.updatedAt,
+                      businessName: selectedSession.businessName,
                       respondentName: selectedSession.respondentName,
                       respondentRole: selectedSession.respondentRole,
                       respondentContact: selectedSession.respondentContact,
+                      respondentEmail: selectedSession.respondentEmail,
+                      respondentPhone: selectedSession.respondentPhone,
                       answers: selectedSession.draftAnswers,
                       attachments: selectedSession.attachments,
                     };
@@ -304,13 +307,12 @@ export function OnboardingAdminPanel() {
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
                 {selectedSession.title}
               </h1>
-              <div className="text-sm text-slate-600">
-                Responsável:{' '}
-                <span className="text-slate-900 font-medium">
-                  {selectedSession.respondentName || 'Aguardando preenchimento'}
-                </span>
-                {selectedSession.respondentRole ? ` · ${selectedSession.respondentRole}` : ''}
-                {selectedSession.respondentContact ? ` · ${selectedSession.respondentContact}` : ''}
+              <div className="text-sm text-slate-600 space-y-1">
+                <div>SeBo: <span className="text-slate-900 font-medium">{selectedSession.businessName || 'Não informado'}</span></div>
+                <div>Responsável: <span className="text-slate-900 font-medium">{selectedSession.respondentName || 'Aguardando preenchimento'}</span></div>
+                <div className="text-xs text-slate-500">
+                  {[selectedSession.respondentPhone || selectedSession.respondentContact, selectedSession.respondentEmail].filter(Boolean).join(' · ') || 'Contato não informado'}
+                </div>
               </div>
             </div>
 
@@ -716,8 +718,8 @@ export function OnboardingAdminPanel() {
                       <td className="py-3.5 px-5">
                         <div className="font-medium text-slate-900">{item.title}</div>
                         <div className="text-xs text-slate-500">
-                          {item.respondentName || 'Aguardando identificação'}
-                          {item.respondentRole ? ` · ${item.respondentRole}` : ''}
+                          {item.businessName || 'Sebo não identificado'}
+                          {item.respondentName ? ` · ${item.respondentName}` : ' · Aguardando responsável'}
                         </div>
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap text-xs font-medium">
