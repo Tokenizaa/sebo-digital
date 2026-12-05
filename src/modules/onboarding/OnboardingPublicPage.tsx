@@ -67,9 +67,12 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [businessName, setBusinessName] = useState('');
   const [respondentName, setRespondentName] = useState('');
   const [respondentRole, setRespondentRole] = useState('');
   const [respondentContact, setRespondentContact] = useState('');
+  const [respondentEmail, setRespondentEmail] = useState('');
+  const [respondentPhone, setRespondentPhone] = useState('');
   const [answers, setAnswers] = useState<OnboardingAnswersMap>({});
   const [attachments, setAttachments] = useState<OnboardingAttachment[]>([]);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
@@ -101,9 +104,12 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
   const hydrateSession = useCallback((loaded: OnboardingSessionPublic) => {
     setShareToken(loaded.shareToken);
     setSession(loaded);
+    setBusinessName(loaded.businessName ?? '');
     setRespondentName(loaded.respondentName);
     setRespondentRole(loaded.respondentRole);
     setRespondentContact(loaded.respondentContact);
+    setRespondentEmail(loaded.respondentEmail ?? '');
+    setRespondentPhone(loaded.respondentPhone || loaded.respondentContact || '');
     setAnswers(loaded.draftAnswers ?? {});
     setAttachments(loaded.attachments ?? []);
     setLastSavedAt(loaded.updatedAt);
@@ -176,9 +182,12 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
 
       try {
         const updated = await savePublicOnboardingDraft(shareToken, {
+          businessName,
           respondentName,
           respondentRole,
-          respondentContact,
+          respondentContact: respondentPhone || respondentContact,
+          respondentEmail,
+          respondentPhone,
           currentStepId: stepIdOverride ?? currentStep.id,
           draftAnswers: answers,
         });
@@ -197,9 +206,12 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
     },
     [
       answers,
+      businessName,
       currentStep.id,
       respondentContact,
+      respondentEmail,
       respondentName,
+      respondentPhone,
       respondentRole,
       session,
       shareToken,
@@ -225,7 +237,7 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
         window.clearTimeout(autoSaveTimerRef.current);
       }
     };
-  }, [answers, respondentName, respondentRole, respondentContact, persistDraft, session]);
+  }, [answers, businessName, respondentName, respondentRole, respondentContact, respondentEmail, respondentPhone, persistDraft, session]);
 
   const totalAnswered = useMemo(() => countTotalAnswered(answers), [answers]);
   const progressPercent = useMemo(
@@ -279,6 +291,13 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
 
   async function goToStep(nextIndex: number) {
     if (nextIndex < 0 || nextIndex >= ONBOARDING_STEPS.length) return;
+    if (nextIndex > 0 && (!businessName.trim() || !respondentName.trim())) {
+      setActiveStepIndex(0);
+      setSaveError('Informe o nome do sebo e o nome do responsável para continuar.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setSaveError(null);
     const nextStepId = ONBOARDING_STEPS[nextIndex].id;
     setActiveStepIndex(nextIndex);
     setUploadError(null);
@@ -332,13 +351,23 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
   }
 
   async function handleConfirmSubmit() {
+    if (!businessName.trim() || !respondentName.trim()) {
+      setShowSubmitConfirm(false);
+      setActiveStepIndex(0);
+      setSaveError('Informe o nome do sebo e o nome do responsável antes de concluir.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     setSubmitting(true);
     setSaveError(null);
     try {
       const submitted = await submitPublicOnboarding(shareToken, {
+        businessName,
         respondentName,
         respondentRole,
-        respondentContact,
+        respondentContact: respondentPhone || respondentContact,
+        respondentEmail,
+        respondentPhone,
         draftAnswers: answers,
       });
       setSession(submitted);
@@ -437,7 +466,9 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
             <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-slate-500 border-t border-slate-100">
               <span>{session.title}</span>
               <span aria-hidden="true">·</span>
-              <span>Respondido por: {session.respondentName || 'Não informado'}</span>
+              <span>Sebo: {session.businessName || 'Não informado'}</span>
+              <span aria-hidden="true">·</span>
+              <span>Responsável: {session.respondentName || 'Não informado'}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">
                 {countTotalAnswered(viewAnswers)}/{TOTAL_ONBOARDING_QUESTIONS} respondidas
@@ -688,30 +719,27 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
                 </p>
               </div>
 
-              {/* Compact optional identification */}
-              <div className="grid sm:grid-cols-2 gap-3 pt-2">
-                <input
-                  type="text"
-                  value={respondentName}
-                  onChange={(e) => {
-                    hasUnsavedChangesRef.current = true;
-                    setRespondentName(e.target.value);
-                  }}
-                  placeholder="Seu nome (opcional)"
-                  aria-label="Seu nome"
-                  className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
-                />
-                <input
-                  type="text"
-                  value={respondentContact}
-                  onChange={(e) => {
-                    hasUnsavedChangesRef.current = true;
-                    setRespondentContact(e.target.value);
-                  }}
-                  placeholder="WhatsApp ou e-mail (opcional)"
-                  aria-label="WhatsApp ou e-mail"
-                  className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
-                />
+              {/* Identificação básica do negócio e do responsável */}
+              <div className="pt-2 space-y-3">
+                <div className="text-xs font-semibold text-slate-700">Identificação inicial <span className="font-normal text-slate-500">· 2 campos obrigatórios</span></div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <label className="space-y-1">
+                    <span className="block text-xs font-medium text-slate-600">Nome do sebo *</span>
+                    <input type="text" required value={businessName} onChange={(e) => { hasUnsavedChangesRef.current = true; setBusinessName(e.target.value); }} placeholder="Ex.: Sebo Central" aria-label="Nome do sebo" className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-xs font-medium text-slate-600">Nome do responsável *</span>
+                    <input type="text" required value={respondentName} onChange={(e) => { hasUnsavedChangesRef.current = true; setRespondentName(e.target.value); }} placeholder="Seu nome" aria-label="Nome do responsável" className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-xs font-medium text-slate-600">WhatsApp <span className="font-normal text-slate-400">(opcional)</span></span>
+                    <input type="tel" value={respondentPhone} onChange={(e) => { hasUnsavedChangesRef.current = true; setRespondentPhone(e.target.value); }} placeholder="(51) 99999-9999" aria-label="WhatsApp" className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-xs font-medium text-slate-600">E-mail <span className="font-normal text-slate-400">(opcional)</span></span>
+                    <input type="email" value={respondentEmail} onChange={(e) => { hasUnsavedChangesRef.current = true; setRespondentEmail(e.target.value); }} placeholder="voce@sebo.com.br" aria-label="E-mail" className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+                  </label>
+                </div>
               </div>
 
               {/* Collapsible: what's already included so we don't repeat questions */}
