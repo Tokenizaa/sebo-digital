@@ -25,6 +25,7 @@ import {
   fetchAdminOnboardingSessionDetail,
   fetchAdminOnboardingSessions,
   getAdminAttachmentDownloadUrl,
+  downloadAdminOnboardingAttachment,
   reopenAdminOnboardingSession,
 } from './onboardingApi';
 import {
@@ -422,13 +423,14 @@ export function OnboardingAdminPanel() {
                           {formatFileSize(file.sizeBytes)}
                         </td>
                         <td className="py-2.5 pl-4 text-right whitespace-nowrap">
-                          <a
-                            href={getAdminAttachmentDownloadUrl(selectedSession.id, file.id)}
+                          <button
+                            type="button"
+                            onClick={() => void downloadAdminOnboardingAttachment(selectedSession.id, file.id, file.originalName)}
                             className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 hover:underline"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>Baixar</span>
-                          </a>
+                          </button>
                         </td>
                       </tr>
                     );
