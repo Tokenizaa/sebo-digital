@@ -75,7 +75,7 @@ export async function getValidSession(): Promise<AuthSession | null> {
 
 export async function signOut() {
   const session = readAuthSession();
-  if (session) await authRequest('logout', undefined, session.access_token).catch(() => {});
+  if (session) await authRequest('logout', {}, session.access_token).catch(() => {});
   saveSession(null);
 }
 
