@@ -24,7 +24,6 @@ import {
   createAdminOnboardingSession,
   fetchAdminOnboardingSessionDetail,
   fetchAdminOnboardingSessions,
-  getAdminAttachmentDownloadUrl,
   downloadAdminOnboardingAttachment,
   reopenAdminOnboardingSession,
 } from './onboardingApi';
