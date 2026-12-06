@@ -85,6 +85,7 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
   const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
   const [openAttachments, setOpenAttachments] = useState<Record<string, boolean>>({});
   const [showIncludedInfo, setShowIncludedInfo] = useState(false);
+  const [showIntroModal, setShowIntroModal] = useState(false);
 
   const [attachmentNote, setAttachmentNote] = useState('');
   const [uploadingFile, setUploadingFile] = useState(false);
@@ -115,6 +116,11 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
     setAttachments(loaded.attachments ?? []);
     setLastSavedAt(loaded.updatedAt);
 
+    const introSeenKey = `sebo-onboarding-intro:${loaded.shareToken}`;
+    let introAlreadySeen = false;
+    try { introAlreadySeen = window.localStorage.getItem(introSeenKey) === '1'; } catch { /* storage may be unavailable */ }
+    setShowIntroModal(loaded.status === 'em_andamento' && countTotalAnswered(loaded.draftAnswers ?? {}) === 0 && !introAlreadySeen);
+
     const foundIdx = ONBOARDING_STEPS.findIndex((s) => s.id === loaded.currentStepId);
     const hasBasicIdentification = Boolean(loaded.businessName?.trim() && loaded.respondentName?.trim());
     setActiveStepIndex(!hasBasicIdentification || foundIdx < 0 ? 0 : foundIdx);
@@ -125,6 +131,13 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
       window.history.replaceState(null, '', targetPath);
     }
   }, []);
+
+  function handleDismissIntro() {
+    if (shareToken) {
+      try { window.localStorage.setItem(`sebo-onboarding-intro:${shareToken}`, '1'); } catch { /* storage may be unavailable */ }
+    }
+    setShowIntroModal(false);
+  }
 
   const handleStartFreshPublicSession = useCallback(() => {
     setLoading(true);
@@ -502,6 +515,7 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
               <div className="rounded-lg bg-slate-50 p-3"><div className="text-xl font-semibold tabular-nums text-slate-900">{Math.round((answeredTotal / TOTAL_ONBOARDING_QUESTIONS) * 100)}%</div><div className="text-xs text-slate-500">do diagnóstico</div></div>
               <div className="rounded-lg bg-slate-50 p-3"><div className="text-xl font-semibold tabular-nums text-slate-900">{viewAttachments.length}</div><div className="text-xs text-slate-500">arquivos enviados</div></div>
             </div>
+            {feedback.vision && <div className="rounded-xl border border-teal-100 bg-teal-50/50 p-4 space-y-1.5"><h3 className="text-sm font-semibold text-slate-900">Como você imagina o sistema</h3><p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{feedback.vision}</p><p className="text-xs text-slate-500">Esse relato será uma referência importante para desenhar o CRM e o ERP do seu sebo.</p></div>}
             {feedback.priorities.length > 0 && <div className="space-y-2"><h3 className="text-sm font-semibold text-slate-900">O que entendemos sobre sua operação</h3><ul className="space-y-2">{feedback.priorities.map((item, index) => <li key={index} className="flex gap-2 text-sm text-slate-700"><CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" /><span>{item}</span></li>)}</ul></div>}
             <div className="space-y-2"><h3 className="text-sm font-semibold text-slate-900">Próximos passos recomendados</h3><ol className="space-y-2">{feedback.nextSteps.map((item, index) => <li key={index} className="flex gap-3 text-sm text-slate-700"><span className="w-6 h-6 rounded-full bg-teal-50 text-teal-800 flex items-center justify-center text-xs font-semibold shrink-0">{index + 1}</span><span className="pt-0.5">{item}</span></li>)}</ol></div>
             {feedback.pendingTopics.length > 0 && <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-4 space-y-1"><h3 className="text-sm font-semibold text-slate-800">Assuntos que ficaram para detalhar</h3><p className="text-xs text-slate-600">Você pode conversar sobre estes temas depois; não impedem o envio.</p><p className="text-sm text-slate-700">{feedback.pendingTopics.join(' · ')}</p></div>}
@@ -646,7 +660,7 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
               </span>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed pt-1">
-              Só clicar nas opções que combinam com o sebo. Nenhuma pergunta exige texto.
+              A maioria das perguntas é respondida selecionando opções. Quando aparecer “Escolha 1 opção”, selecione apenas uma resposta; quando aparecer “Pode escolher várias opções”, marque todas as que fizerem sentido. No final, há um espaço livre para contar como você imagina o sistema.
             </p>
           </div>
 
@@ -734,9 +748,7 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
                   Conte como você gosta de trabalhar
                 </h1>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Aqui você só escolhe as opções que mais combinam com a rotina e as regras do
-                  sebo — sem precisar escrever textos longos. Pode pausar e continuar depois pelo
-                  mesmo link.
+                  Este é o primeiro passo para desenvolver um sistema de gestão personalizado para o seu sebo. Suas respostas vão orientar a construção do CRM (clientes, contatos e relacionamento) e do ERP (acervo, estoque, compras, vendas e financeiro), considerando também os canais digitais. Pode pausar e continuar depois pelo mesmo link.
                 </p>
               </div>
 
@@ -838,7 +850,16 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
                       </p>
                     </div>
 
-                    {question.type === 'scale_tiles' ? (
+                    {question.type === 'long_text' ? (
+                      <textarea
+                        rows={6}
+                        maxLength={12000}
+                        value={selectedString}
+                        onChange={(e) => setNoteAnswer(question.id, e.target.value)}
+                        placeholder="Escreva aqui como você imagina o sistema ideal para o seu sebo..."
+                        className="w-full px-4 py-3 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 leading-relaxed resize-y"
+                      />
+                    ) : question.type === 'scale_tiles' ? (
                       <div className="flex flex-wrap gap-2">
                         {question.options.map((opt) => {
                           const isSelected = isSingle
@@ -1115,6 +1136,31 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
           </div>
         </main>
       </div>
+
+      {showIntroModal && (
+        <div className="fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="onboarding-intro-title">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-2xl max-w-xl w-full p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center gap-3 text-teal-700">
+              <div className="w-11 h-11 rounded-xl bg-teal-50 flex items-center justify-center"><BookOpen className="w-6 h-6" /></div>
+              <div className="text-xs font-semibold uppercase tracking-wide">Primeiro passo do seu sistema</div>
+            </div>
+            <div className="space-y-2">
+              <h2 id="onboarding-intro-title" className="text-xl sm:text-2xl font-bold text-slate-900">Vamos construir a gestão do seu sebo a partir da sua realidade</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">Este onboarding é o ponto de partida para desenvolver uma plataforma personalizada para o seu negócio, reunindo CRM e ERP: relacionamento com clientes, acervo, estoque, compras, vendas, financeiro e canais digitais.</p>
+              <p className="text-sm text-slate-600 leading-relaxed">Suas respostas ajudam a entender como o sebo funciona hoje, o que precisa melhorar e como o sistema deve funcionar no dia a dia. Não é uma prova nem uma configuração definitiva — é uma conversa guiada para orientar o desenvolvimento.</p>
+            </div>
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900">Como responder</h3>
+              <div className="flex gap-3"><span className="mt-0.5 w-6 h-6 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs font-semibold text-teal-800 shrink-0">1</span><p className="text-sm text-slate-700"><strong>Escolha única:</strong> selecione apenas uma opção, aquela que melhor representa sua realidade.</p></div>
+              <div className="flex gap-3"><span className="mt-0.5 w-6 h-6 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs font-semibold text-teal-800 shrink-0">2</span><p className="text-sm text-slate-700"><strong>Múltipla escolha:</strong> marque todas as opções que se aplicam ao seu sebo.</p></div>
+              <div className="flex gap-3"><span className="mt-0.5 w-6 h-6 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs font-semibold text-teal-800 shrink-0">3</span><p className="text-sm text-slate-700"><strong>Resposta livre no final:</strong> conte do seu jeito como imagina o sistema e o que gostaria de encontrar nele.</p></div>
+            </div>
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-1">
+              <button type="button" onClick={handleDismissIntro} className="w-full sm:w-auto px-5 py-2.5 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors">Entendi, começar</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal: Salvar e continuar depois */}
       {showResumeModal && (
