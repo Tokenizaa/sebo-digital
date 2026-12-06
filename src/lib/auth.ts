@@ -62,6 +62,21 @@ export async function signUp(email: string, password: string, name: string): Pro
 
 export async function getValidSession(): Promise<AuthSession | null> {
   let session = readAuthSession();
+  if (!session && typeof window !== 'undefined' && window.location.hash.includes('access_token=')) {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token') || '';
+    if (accessToken && refreshToken) {
+      try {
+        const user = await authRequest('user', undefined, accessToken);
+        if (user?.email?.toLowerCase() === ADMIN_EMAIL) {
+          session = { access_token: accessToken, refresh_token: refreshToken, expires_at: Math.floor(Date.now()/1000) + Number(params.get('expires_in') || 3600), user };
+          saveSession(session);
+        }
+      } catch { /* invalid or expired confirmation link */ }
+    }
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+  }
   if (!session || session.user?.email?.toLowerCase() !== ADMIN_EMAIL) { saveSession(null); return null; }
   if (session.expires_at && session.expires_at > Math.floor(Date.now()/1000) + 60) return session;
   try {
