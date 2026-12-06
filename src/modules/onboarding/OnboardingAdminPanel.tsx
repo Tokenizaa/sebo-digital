@@ -695,6 +695,7 @@ export function OnboardingAdminPanel() {
           )}
         </div>
       ) : (
+        <>
         <div className="md:hidden space-y-3">
           {filteredSessions.map((item) => {
             const pct = Math.round((item.answeredCount / TOTAL_ONBOARDING_QUESTIONS) * 100);
@@ -818,6 +819,7 @@ export function OnboardingAdminPanel() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* Create Share Link Modal */}
