@@ -1,3 +1,4 @@
+import { adminFetchHeaders } from '../../lib/auth';
 import type {
   OnboardingAnswersMap,
   OnboardingAttachment,
@@ -119,7 +120,7 @@ export function getPublicAttachmentDownloadUrl(token: string, attachmentId: stri
 // ============================================================================
 
 export async function fetchAdminOnboardingSessions(): Promise<OnboardingSessionSummary[]> {
-  const res = await fetch('/api/admin/onboarding/sessions');
+  const res = await fetch('/api/admin/onboarding/sessions', { headers: await adminFetchHeaders() });
   const data = await parseJsonResponse<{ sessions: OnboardingSessionSummary[] }>(res);
   return data.sessions;
 }
@@ -132,7 +133,7 @@ export async function createAdminOnboardingSession(payload: {
 }): Promise<OnboardingSessionPublic> {
   const res = await fetch('/api/admin/onboarding/sessions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(await adminFetchHeaders()) },
     body: JSON.stringify(payload),
   });
   const data = await parseJsonResponse<{ session: OnboardingSessionPublic }>(res);
@@ -144,6 +145,7 @@ export async function fetchAdminOnboardingSessionDetail(
 ): Promise<OnboardingSessionPublic> {
   const res = await fetch(
     `/api/admin/onboarding/sessions/${encodeURIComponent(sessionId)}`,
+    { headers: await adminFetchHeaders() },
   );
   const data = await parseJsonResponse<{ session: OnboardingSessionPublic }>(res);
   return data.session;
@@ -154,7 +156,7 @@ export async function reopenAdminOnboardingSession(
 ): Promise<OnboardingSessionPublic> {
   const res = await fetch(
     `/api/admin/onboarding/sessions/${encodeURIComponent(sessionId)}/reopen`,
-    { method: 'POST' },
+    { method: 'POST', headers: await adminFetchHeaders() },
   );
   const data = await parseJsonResponse<{ session: OnboardingSessionPublic }>(res);
   return data.session;
