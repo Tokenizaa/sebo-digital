@@ -1148,6 +1148,7 @@ export function OnboardingPublicPage({ initialShareToken }: OnboardingPublicPage
               <h2 id="onboarding-intro-title" className="text-xl sm:text-2xl font-bold text-slate-900">Vamos construir a gestão do seu sebo a partir da sua realidade</h2>
               <p className="text-sm text-slate-600 leading-relaxed">Este onboarding é o ponto de partida para desenvolver uma plataforma personalizada para o seu negócio, reunindo CRM e ERP: relacionamento com clientes, acervo, estoque, compras, vendas, financeiro e canais digitais.</p>
               <p className="text-sm text-slate-600 leading-relaxed">Suas respostas ajudam a entender como o sebo funciona hoje, o que precisa melhorar e como o sistema deve funcionar no dia a dia. Não é uma prova nem uma configuração definitiva — é uma conversa guiada para orientar o desenvolvimento.</p>
+              <p className="text-sm font-medium text-teal-800 bg-teal-50 border border-teal-100 rounded-lg px-3 py-2">Não é necessário criar conta, informar senha ou fazer login. Basta preencher seus dados e responder ao onboarding.</p>
             </div>
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
               <h3 className="text-sm font-semibold text-slate-900">Como responder</h3>
