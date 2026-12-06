@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
-import { ADMIN_EMAIL, signIn, signUp, type AuthSession } from '../lib/auth';
+import { ADMIN_EMAIL, signIn, signUp, type AuthSession } from '../../lib/auth';
 
 export function AuthPage({ onAuthenticated }: { onAuthenticated: (session: AuthSession) => void }) {
   const [mode, setMode] = useState<'login'|'signup'>('login');
