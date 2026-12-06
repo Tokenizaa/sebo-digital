@@ -4,7 +4,7 @@ import type {
   OnboardingSessionPublic,
 } from '../../types/onboarding';
 
-export type QuestionFieldType = 'single_cards' | 'multi_cards' | 'scale_tiles';
+export type QuestionFieldType = 'single_cards' | 'multi_cards' | 'scale_tiles' | 'long_text';
 
 export interface QuestionOption {
   value: string;
@@ -1025,6 +1025,13 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
           },
         ],
       },
+      {
+        id: 'gst_visao_sistema',
+        label: 'Para finalizar: como você imagina o sistema de gestão ideal para o seu sebo?',
+        helper: 'Conte com suas palavras o que gostaria de ter, como imagina o funcionamento, o que sente falta hoje ou qualquer ideia que queira compartilhar. Pode escrever livremente.',
+        type: 'long_text',
+        options: [],
+      },
     ],
   },
 ];
@@ -1034,6 +1041,7 @@ export interface OnboardingFeedback {
   headline: string;
   summary: string;
   priorities: string[];
+  vision: string;
   nextSteps: string[];
   pendingTopics: string[];
 }
@@ -1052,6 +1060,7 @@ export function buildOnboardingFeedback(answers: OnboardingAnswersMap): Onboardi
     .map((step) => step.shortTitle);
 
   const declaredPriority = values('gst_prioridade_um')[0];
+  const vision = typeof answers.gst_visao_sistema === 'string' ? answers.gst_visao_sistema.trim() : '';
   if (declaredPriority) priorities.push(`Prioridade número 1: ${declaredPriority}`);
   const acquisitionModes = values('aq_modalidades');
   if (acquisitionModes.length) priorities.push(`Entradas de acervo: ${acquisitionModes.join(', ')}.`);
@@ -1116,13 +1125,14 @@ export function buildOnboardingFeedback(answers: OnboardingAnswersMap): Onboardi
     headline: percent >= 80 ? 'Seu diagnóstico inicial está bem detalhado' : 'Seu retrato operacional está pronto',
     summary,
     priorities: priorities.slice(0, 5),
+    vision,
     nextSteps: [...new Set(nextSteps)].slice(0, 5),
     pendingTopics,
   };
 }
 
 export const TOTAL_ONBOARDING_QUESTIONS = ONBOARDING_STEPS.reduce(
-  (acc, step) => acc + step.questions.length,
+  (acc, step) => acc + step.questions.filter((question) => question.type !== 'long_text').length,
   0,
 );
 
@@ -1143,7 +1153,7 @@ export function countStepAnswered(
   step: OnboardingStep,
   answers: OnboardingAnswersMap,
 ): number {
-  return step.questions.filter((q) => isQuestionAnswered(answers[q.id])).length;
+  return step.questions.filter((q) => q.type !== 'long_text' && isQuestionAnswered(answers[q.id])).length;
 }
 
 export function countTotalAnswered(answers: OnboardingAnswersMap): number {
