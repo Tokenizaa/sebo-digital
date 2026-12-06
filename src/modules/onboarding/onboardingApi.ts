@@ -168,3 +168,20 @@ export function getAdminAttachmentDownloadUrl(
 ): string {
   return `/api/admin/onboarding/sessions/${encodeURIComponent(sessionId)}/attachments/${encodeURIComponent(attachmentId)}`;
 }
+
+export async function downloadAdminOnboardingAttachment(sessionId: string, attachmentId: string, filename: string): Promise<void> {
+  const response = await fetch(getAdminAttachmentDownloadUrl(sessionId, attachmentId), { headers: await adminFetchHeaders() });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || 'Não foi possível baixar o anexo.');
+  }
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = filename || 'anexo';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(objectUrl);
+}
