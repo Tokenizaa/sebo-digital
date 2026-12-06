@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Check,
@@ -28,6 +28,8 @@ import {
   type TableDomain,
 } from './data/blueprintData';
 import { getPublicSupabaseEnvironment } from './lib/supabaseConfig';
+import { getValidSession, signOut, type AuthSession } from './lib/auth';
+import { AuthPage } from './modules/auth/AuthPage';
 import { OnboardingAdminPanel } from './modules/onboarding/OnboardingAdminPanel';
 import { OnboardingPublicPage } from './modules/onboarding/OnboardingPublicPage';
 
@@ -64,14 +66,33 @@ const TABLE_DOMAINS: TableDomain[] = [
 
 export default function App() {
   const onboardingRoute = getPublicOnboardingRoute();
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  useEffect(() => {
+    if (onboardingRoute.isPublicOnboarding) return;
+    let active = true;
+    getValidSession().then(value => { if (active) setSession(value); })
+      .finally(() => { if (active) setCheckingSession(false); });
+    return () => { active = false; };
+  }, [onboardingRoute.isPublicOnboarding]);
+
   if (onboardingRoute.isPublicOnboarding) {
     return <OnboardingPublicPage initialShareToken={onboardingRoute.token} />;
   }
+  if (checkingSession) {
+    return <div className="min-h-[100dvh] bg-slate-950 flex items-center justify-center px-4"><div className="text-sm text-slate-300">Validando acesso seguro...</div></div>;
+  }
+  if (!session) return <AuthPage onAuthenticated={setSession} />;
 
-  return <AdminPortalApp />;
+  async function handleSignOut() {
+    await signOut();
+    setSession(null);
+  }
+  return <AdminPortalApp onSignOut={handleSignOut} />;
 }
 
-function AdminPortalApp() {
+function AdminPortalApp({ onSignOut }: { onSignOut: () => void }) {
   const [activeSection, setActiveSection] = useState<SectionId>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -249,13 +270,16 @@ function AdminPortalApp() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => handleSelectSection('onboarding')}
-            className="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
-          >
-            Onboarding do Sebo
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleSelectSection('onboarding')}
+              className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap"
+            >
+              Onboarding
+            </button>
+            <button type="button" onClick={onSignOut} className="px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg bg-white whitespace-nowrap">Sair</button>
+          </div>
         </header>
 
         <main className="flex-1 px-4 sm:px-8 py-8 max-w-6xl w-full mx-auto space-y-10">
