@@ -531,8 +531,8 @@ export function OnboardingAdminPanel() {
             Onboarding do Sebo
           </h1>
           <p className="text-sm text-slate-600 max-w-3xl">
-            Gere um link exclusivo para enviar à proprietária. Ela preenche as 9 etapas sobre o
-            negócio no ritmo dela, anexa planilhas ou fotos e, ao concluir, as respostas originais
+            Gere um link exclusivo para enviar à pessoa responsável pelo sebo. Ela preenche as 9 etapas
+            no próprio ritmo, anexa planilhas ou fotos e, ao concluir, as respostas originais
             ficam preservadas aqui para análise de requisitos.
           </p>
         </div>
@@ -599,7 +599,7 @@ export function OnboardingAdminPanel() {
       </section>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <div className="text-xs text-slate-500">Links criados</div>
           <div className="mt-1 text-2xl font-semibold font-mono tabular-nums text-slate-900">
@@ -628,8 +628,8 @@ export function OnboardingAdminPanel() {
       )}
 
       {/* Filter Toolbar */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto max-w-full">
           {(
             [
               { id: 'todos', label: 'Todos' },
@@ -695,12 +695,51 @@ export function OnboardingAdminPanel() {
           )}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="md:hidden space-y-3">
+          {filteredSessions.map((item) => {
+            const pct = Math.round((item.answeredCount / TOTAL_ONBOARDING_QUESTIONS) * 100);
+            const contact = [item.respondentPhone || item.respondentContact, item.respondentEmail].filter(Boolean).join(" · ");
+            return (
+              <article key={item.id} className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-sm font-semibold text-slate-900 break-words">{item.title}</h3>
+                    <p className="text-xs text-slate-500">{item.businessName || "Sebo não identificado"}</p>
+                  </div>
+                  <span className={`text-[11px] font-semibold whitespace-nowrap ${item.status === "concluido" ? "text-teal-800" : "text-amber-700"}`}>
+                    {item.status === "concluido" ? "Concluído" : "Em andamento"}
+                  </span>
+                </div>
+                <div className="rounded-lg bg-slate-50 p-3 space-y-1.5">
+                  <div className="text-[11px] uppercase tracking-wide font-semibold text-slate-500">Preenchido por</div>
+                  <div className="text-sm font-medium text-slate-900">{item.respondentName || "Aguardando identificação"}</div>
+                  <div className="text-xs text-slate-600 break-words">{contact || "Contato não informado"}</div>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+                  <span className="font-mono tabular-nums">{pct}% · {item.answeredCount}/{TOTAL_ONBOARDING_QUESTIONS} respostas</span>
+                  <span>{item.attachmentCount} anexo(s)</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-teal-700" style={{ width: `${pct}%` }} /></div>
+                <div className="text-[11px] text-slate-400">Atualizado em {formatDateTimePtBR(item.updatedAt)}</div>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button type="button" onClick={() => void handleCopyShareLink(item.shareToken)} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg">
+                    {copiedToken === item.shareToken ? <><Check className="w-3.5 h-3.5 text-teal-700" /><span>Copiado</span></> : <><Copy className="w-3.5 h-3.5" /><span>Copiar link</span></>}
+                  </button>
+                  <button type="button" disabled={detailLoading} onClick={() => void handleOpenSession(item.id)} className="px-3 py-2.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg disabled:opacity-60">
+                    {detailLoading ? "Abrindo..." : "Ver respostas"}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <div className="hidden md:block bg-white border border-slate-200 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
                   <th className="py-3 px-5">Formulário</th>
+                  <th className="py-3 px-4">Preenchido por / contato</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Progresso</th>
                   <th className="py-3 px-4 text-right">Anexos</th>
@@ -719,8 +758,11 @@ export function OnboardingAdminPanel() {
                         <div className="font-medium text-slate-900">{item.title}</div>
                         <div className="text-xs text-slate-500">
                           {item.businessName || 'Sebo não identificado'}
-                          {item.respondentName ? ` · ${item.respondentName}` : ' · Aguardando responsável'}
                         </div>
+                      </td>
+                      <td className="py-3.5 px-4 min-w-[190px]">
+                        <div className="text-sm font-medium text-slate-800">{item.respondentName || 'Aguardando identificação'}</div>
+                        <div className="text-xs text-slate-500 break-words">{[item.respondentPhone || item.respondentContact, item.respondentEmail].filter(Boolean).join(' · ') || 'Contato não informado'}</div>
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap text-xs font-medium">
                         <span
