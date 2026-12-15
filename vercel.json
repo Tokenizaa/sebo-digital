@@ -6,6 +6,8 @@
       "destination": "https://ftcwbdupqxejjgdvnhcy.supabase.co/functions/v1/sebo-onboarding?route=/:path*"
     },
     { "source": "/onboarding", "destination": "/index.html" },
-    { "source": "/onboarding/:path*", "destination": "/index.html" }
+    { "source": "/onboarding/:path*", "destination": "/index.html" },
+    { "source": "/app", "destination": "/index.html" },
+    { "source": "/app/:path*", "destination": "/index.html" }
   ]
 }
