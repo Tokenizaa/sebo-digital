@@ -32,6 +32,7 @@ import { getValidSession, signOut, type AuthSession } from './lib/auth';
 import { AuthPage } from './modules/auth/AuthPage';
 import { OnboardingAdminPanel } from './modules/onboarding/OnboardingAdminPanel';
 import { OnboardingPublicPage } from './modules/onboarding/OnboardingPublicPage';
+import PublicHome from './pages/PublicHome';
 
 const NAV_ITEMS: { id: SectionId; label: string; icon: typeof Layers }[] = [
   { id: 'overview', label: 'Visão Arquitetural', icon: Layers },
@@ -64,7 +65,7 @@ const TABLE_DOMAINS: TableDomain[] = [
   'Governança',
 ];
 
-export default function App() {
+function WorkspaceApp() {
   const onboardingRoute = getPublicOnboardingRoute();
   const [session, setSession] = useState<AuthSession | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -888,4 +889,10 @@ function AdminPortalApp({ onSignOut }: { onSignOut: () => void }) {
       </div>
     </div>
   );
+}
+
+
+export default function App() {
+  if (window.location.pathname === '/') return <PublicHome />;
+  return <WorkspaceApp />;
 }
